@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Metodo Mastellari</title>
+<meta name="theme-color" content="#c41e3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mastellari">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quaderno di lavoro del bartender, preciso e asciutto
+   IDEA: la scheda twist da banco, numerata 1-6 come il metodo
+   PICTURE: il misurino del bicchiere: ml in ricetta contro capienza, live
+   COLOUR and TYPE: bianco, inchiostro, rosso bitter come campo pieno; Archivo + Inter
+   LAYOUT: una colonna calma, tab in alto, sezioni numerate */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d0e);--ink:light-dark(#16120f,#f3ecea);--mut:light-dark(#6b625d,#b3a7a3);--red:light-dark(#c41e3a,#e0475f);--redbg:light-dark(#c41e3a,#7d1325);--pale:light-dark(#f6efea,#22181a);--line:light-dark(#e6ddd7,#3a2c2e);--ok:light-dark(#2f7d32,#7cc47f);--warn:light-dark(#b45309,#f0a35a);--card:light-dark(#fff,#1b1213)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.1}
+header{background:var(--redbg);color:#fff;padding:20px max(4vw,16px) 0}
+header h1{font-size:clamp(26px,6vw,36px);font-weight:800}
+header p{margin:4px 0 14px;opacity:.85;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#fff;opacity:.75;font:600 15px Inter,sans-serif;padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{opacity:1;border-color:#fff}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+.note{font-size:13px;color:var(--mut);margin:0 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.btn{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.btn.danger{color:var(--red)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chip{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;color:var(--ink);font:inherit;cursor:pointer}
+.card h3{font-size:19px}
+.card .sub{color:var(--mut);font-size:14px;margin-top:2px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--pale)}
+.e-Funziona{background:light-dark(#dff1e0,#1f3a21);color:var(--ok)}
+.e-In-prova{background:light-dark(#fff4cc,#3a3215)}
+.e-Da-migliorare{background:light-dark(#fde6d2,#3d2a17);color:var(--warn)}
+.e-Abbandonato{opacity:.6}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;color:var(--mut)}
+section.step{border-top:1px solid var(--line);padding:18px 0}
+.step h2{font-size:20px;display:flex;gap:10px;align-items:baseline}
+.step h2 b{color:var(--red);font-size:26px;font-weight:800}
+.step .hint{color:var(--mut);font-size:14px;margin:4px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;margin-bottom:8px}
+.ing input[type=number]{text-align:right}
+.x{border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;min-height:44px}
+.meter{background:var(--pale);border-radius:12px;padding:12px 14px;margin:10px 0 4px}
+.meter .top{display:flex;justify-content:space-between;gap:8px;font-weight:600;white-space:nowrap;flex-wrap:wrap}
+.meter .big{font:800 30px Archivo,sans-serif}
+.track{position:relative;height:12px;border-radius:99px;background:light-dark(#e9dcd4,#3a2c2e);margin-top:8px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--red);transition:width .3s}
+.fill.ok{background:var(--ok)}.fill.warn{background:var(--warn)}
+.target{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.prova{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-bottom:10px}
+.prova .head{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding-top:8px}
+.check{display:flex;gap:8px;align-items:center;font-weight:500;min-height:44px}
+.check input{width:22px;height:22px;min-height:0}
+.group h3{font-size:18px;margin:18px 0 8px}
+.fp{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.fp .t{font-weight:600}.fp .s{font-size:13px;color:var(--mut)}
+.fp input{width:22px;height:22px;min-height:0;justify-self:center}
+.form{background:var(--pale);border-radius:14px;padding:6px 14px 14px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:8px 0}
+.catbox{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.catbox h4{margin:0 0 8px;font:700 15px Archivo,sans-serif;color:var(--red)}.catbox h4 span{color:var(--mut);font-weight:500}
+.pchip{display:block;width:100%;text-align:left;border:0;border-radius:8px;background:var(--pale);color:var(--ink);font:500 15px Inter,sans-serif;padding:7px 9px;margin-bottom:6px;cursor:pointer;min-height:36px}
+.pchip small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.pchip.ok{background:light-dark(#dff1e0,#1f3a21)}
+.pchip:focus-visible{outline:3px solid var(--red)}
+.status{font-size:13px;color:var(--mut);min-height:18px}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Metodo Mastellari</h1>
+  <p>Twist on classic, passo per passo</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="twist" aria-selected="true">Twist</button>
+    <button role="tab" data-tab="fp" aria-selected="false">Abbinamenti</button>
+    <button role="tab" data-tab="sap" aria-selected="false">Sapore</button>
+    <button role="tab" data-tab="bic" aria-selected="false">Bicchieri</button>
+  </nav>
+</header>
+<main>
+  <div class="status" id="status">Caricamento…</div>
+  <div id="view"></div>
+</main>
+<script>
+{
+const BASE=[
+ {k:'coppetta',n:'Coppetta',cap:180,p:100,es:'Daiquiri'},
+ {k:'coppetta-piccola',n:'Coppetta piccola',cap:110,p:60,es:'Dry Martini'},
+ {k:'nick-nora',n:'Nick & Nora',cap:150,p:85,es:'Martinez'},
+ {k:'coppa-martini',n:'Coppa Martini (cocktail glass)',cap:200,p:110,es:'Cosmopolitan'},
+ {k:'tumbler-basso',n:'Tumbler basso',cap:350,p:120,es:'Penicillin'},
+ {k:'basso-piccolo',n:'Bicchiere basso piccolo',cap:270,p:100,es:'Negroni'},
+ {k:'highball',n:'Highball / Collins',cap:300,p:130,es:'Tom Collins'},
+ {k:'tumbler-alto',n:'Tumbler alto',cap:390,p:150,es:'Long Island'},
+ {k:'flute',n:'Flûte',cap:170,p:120,es:'French 75 (con il top)'},
+ {k:'calice-vino',n:'Calice da vino',cap:400,p:150,es:'Spritz'},
+ {k:'balloon',n:'Copa balloon',cap:600,p:200,es:'Gin tonic'},
+ {k:'julep-cup',n:'Julep cup',cap:350,p:90,es:'Mint Julep'},
+ {k:'mug-rame',n:'Mug di rame',cap:400,p:150,es:'Moscow Mule'},
+ {k:'tiki-mug',n:'Tiki mug',cap:400,p:160,es:'Zombie'},
+ {k:'hurricane',n:'Hurricane',cap:450,p:180,es:'Hurricane'},
+ {k:'tazza',n:'Tazza / mug per drink caldi',cap:250,p:200,es:'Hot Toddy (niente diluizione)'},
+ {k:'shot',n:'Bicchierino da shot',cap:50,p:40,es:'Shot'}];
+const NUOVI_BASE=new Set(['nick-nora','coppa-martini','highball','flute','calice-vino','balloon','julep-cup','mug-rame','tiki-mug','hurricane','tazza','shot']);
+function bics(){return [...BASE,...[...items.values()].filter(o=>o.t==='bic').sort((a,b)=>(a.n||'').localeCompare(b.n||'','it')).map(o=>({k:'c-'+o.id,id:o.id,n:o.n||'Senza nome',cap:+o.cap||0,p:+o.p||0,es:o.es||'',mio:true}))]}
+const DIR=['Ingrediente','Gusto','Aroma','Tecnica','Texture','Temperatura'];
+const ESITI=['In prova','Da migliorare','Funziona','Abbandonato'];
+const DEC=['Ricalibra','Aggiungi elemento','Segui nuova strada','Ricetta finale','Abbandona'];
+const CAT=['Alcol','Frutta','Ortaggi','Spezie','Fiori','Erbe','Semi e noci','Varie'];
+const GUSTI=['Dolce','Acido','Amaro','Salato','Umami','Piccante'];
+const G5=['Dolce','Amaro','Acido','Salato','Umami'];
+const SAP={
+ Amaro:['Liquori amari stile Campari (con zucchero)','Amari italiani','Fernet','Cacao (non cioccolato)','Estratto di radicchio','Estratto di rucola','Estratto di cardo','Estratto di tarassaco','Estratto di puntarelle','Infuso di china','Infuso di genziana','Infuso di rabarbaro','Infuso di luppolo','Infuso di artemisia','Aloe','Carciofo','Sciroppo amaro','Tintura amara','Birra amara','Foam amara'],
+ Dolce:['Zucchero','Miele','Stevia','Sciroppo di malto','Sciroppo d\'acero','Marmellata','Chutney','Melone','Anguria','Pere','Pesche','Banana','Carota','Mango','Mirtillo'],
+ Acido:['Acido citrico','Acido ascorbico','Acido malico','Aceto di vino','Aceto di frutta','Caffè','Birre sour','Chutney','Yogurt greco','Agrumi','Cranberry','Pomodoro','Passion fruit','Shrub'],
+ Salato:['Soluzione salina','Salsa di soia','Capperi (estratto)','Colatura di alici','Salsa Worcestershire'],
+ Umami:['Miso','Crauti','Kimchi','Natto','Salsa di soia','Salse di pesce','Pasta di gamberi','Alghe','Parmigiano Reggiano','Funghi','Olive','Brodo','Asparagi','Pomodori']};
+const AROMI={Fruttato:['Il frutto preciso','Liquore di frutta'],'Frutta essiccata':['Frutta passata in essiccatore'],'Frutta secca':['Noci','Macadamia','Nocciole'],Erbaceo:['Erbe aromatiche','Chartreuse','Strega','Bénédictine'],Speziato:['Pepe','Pimento','Noce moscata','Tonka','Pimento Dram'],Floreale:['Camomilla','Lavanda','Gelsomino','St-Germain (sambuco)'],Affumicato:['Scotch torbato','Mezcal','Affumicatura'],Terroso:['Rapa','Ravanello'],'Oli essenziali':['Scorza d\'agrume spremuta']};
+const TRIG={Piccantezza:['Pepe','Peperoncino','Zenzero'],Pungenza:['Wasabi','Senape','Cipolla'],Gassato:['Soda','Anidride carbonica','Fermentati'],Freschezza:['Eucalipto','Cardamomo verde','Menta','Mentolo'],Astringenza:['Vino rosso','Tè verde'],Balsamico:['Aceto balsamico']};
+const TEXT=['Albume','Albumina in polvere','Tuorlo','Spuma / aria','Xantano','Pectina','Fecola','Agar agar','Gelatina','Estratto di cachi','Estratto di ananas','Estratto di pere','Panna','Yogurt','Marmellata'];
+const TEC=[['Sciroppo o dolcificante','Dolcezza, corpo, persistenza, il suo aroma'],['Shrub','Dolcezza e acidità, equilibrio, aroma'],['Schiuma, aria, foam','Sapore e texture'],['Bitters','Aroma e complessità'],['Tintura','Un unico aroma'],['Olio essenziale','Aroma e profumo'],['Distillato o alcolato','Struttura e aroma'],['Distillato aromatizzato','Struttura, aroma, complessità'],['Liquore','Gusto, aroma e zucchero'],['Riduzione','Concentra le caratteristiche'],['Fermentato','Complessità aromatica diversa'],['Invecchiamento in botte','Consistenza, dolcezza, legno; breve = astringente'],['Succo, estratto, centrifugato','Diluizione e sapore'],['Chiarificazione','Cristallino e più liscio'],['Soda','Freschezza, pungenza, diluizione, aroma'],['Affumicatura','Aroma affumicato'],['Gassatura','Freschezza, pungenza']];
+const TEMPS=['Ben freddo','Poco freddo','Temperatura ambiente','Caldo'];
+const BIL=['Sapore','Temperatura','Texture','Presentazione','Bicchiere'];
+const CHECK=['3-4 ingredienti ben bilanciati','Ingredienti reperibili e a costo giusto','Comprensibile in carta','Guarnizione elegante e sensata','Eccezionale, non solo buono'];
+const CLASSICI=['Americano','Aviation','Bramble','Clover Club','Daiquiri','Dry Martini','Espresso Martini','Gimlet','Gin Fizz','Gin Gin Mule','Last Word','Manhattan','Margarita','Martinez','Mojito','Negroni','Old Cuban','Old Fashioned','Old Pal','Paloma','Paper Plane','Penicillin','Pisco Sour','Ramos Gin Fizz','Rob Roy','Sazerac','Sidecar','Spritz','Tom Collins','Whisky Sour'];
+const chips=(arr,sel,attr)=>arr.map(v=>`<button type="button" class="chip" ${attr} data-v="${esc(v)}" aria-pressed="${(sel||[]).includes(v)}">${esc(v)}</button>`).join('');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const view=$('#view'),statusEl=$('#status');
+let items=new Map(),tab='twist',editing=null,filtro='Tutti',fpEdit=null,fpQ='',col=null,local=false,loaded=false;
+const timers={},chains={};
+
+// ---- archivio ----
+const LKEY='mastellari-app';
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LKEY)||'{}');items=new Map(Object.entries(o))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(Object.fromEntries(items)))}catch(e){}}
+function newId(){return col?col.doc().id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function put(o,now){o.upd=Date.now();items.set(o.id,o);clearTimeout(timers[o.id]);
+  const go=()=>{if(local){saveLocal();markDirty(o.id);setStatus(syncCfg.url?'Salvato':'Salvato su questo dispositivo');return}const body=JSON.parse(JSON.stringify(o));delete body.id;
+    chains[o.id]=(chains[o.id]||Promise.resolve()).then(()=>col.doc(o.id).set(body)).then(()=>setStatus('Salvato')).catch(e=>setStatus(e&&e.code==='quota_exceeded'?'Archivio pieno: elimina qualche scheda':'Salvataggio non riuscito, riprova'))};
+  if(now)go();else{setStatus('Salvataggio…');timers[o.id]=setTimeout(go,700)}}
+function del(id){if(local){items.set(id,{id,t:'_del',upd:Date.now()});saveLocal();markDirty(id);return}items.delete(id);if(local)saveLocal();else col.doc(id).delete().catch(()=>setStatus('Eliminazione non riuscita'))}
+function setStatus(t){statusEl.textContent=t}
+// ---- sincronizzazione con Google Fogli (solo app installata) ----
+const SKEY='mm-sync',DKEY='mm-dirty',SYNC_DEFAULT='__SYNC_URL__';
+let syncCfg=(()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){return{}}})();
+if(!syncCfg.url&&SYNC_DEFAULT.startsWith('https://'))syncCfg.url=SYNC_DEFAULT;
+let dirty=new Set((()=>{try{return JSON.parse(localStorage.getItem(DKEY)||'[]')}catch(e){return[]}})());
+let syncT=null,syncing=false,syncAgain=false;
+function saveSync(){try{localStorage.setItem(SKEY,JSON.stringify(syncCfg));localStorage.setItem(DKEY,JSON.stringify([...dirty]))}catch(e){}}
+function markDirty(id){dirty.add(id);saveSync();clearTimeout(syncT);syncT=setTimeout(syncOnce,2000)}
+async function syncOnce(){if(!local||!syncCfg.url)return;if(syncing){syncAgain=true;return}if(!navigator.onLine){setStatus('Offline: sincronizzo appena torna la rete');return}
+ syncing=true;const ids=[...dirty],sent={};
+ const changes=ids.map(id=>{const o=items.get(id);if(!o)return null;sent[id]=o.upd;const b={...o};delete b.id;return {id,upd:o.upd||0,doc:b}}).filter(Boolean);
+ try{const r=await fetch(syncCfg.url,{method:'POST',body:JSON.stringify({op:'sync',since:syncCfg.since||0,changes})});const j=await r.json();if(!j.ok)throw new Error(j.error||'errore');
+  ids.forEach(id=>{const o=items.get(id);if(!o||o.upd===sent[id])dirty.delete(id)});
+  let ch=false;for(const d of j.docs||[]){if(dirty.has(d.id))continue;const cur=items.get(d.id);if(!cur||(d.upd||0)>(cur.upd||0)){items.set(d.id,{...d.doc,id:d.id,upd:d.upd});ch=true}}
+  syncCfg.since=j.now;syncCfg.last=Date.now();saveSync();
+  if(ch){saveLocal();if(!(tab==='twist'&&editing)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#fpf,#bicf,#syncf,#bt')))render()}
+  setStatus('Sincronizzato');const ls=document.getElementById('lastsync');if(ls)ls.textContent=lastSyncTxt()}
+ catch(e){setStatus('Sincronizzazione non riuscita: riprovo tra poco')}
+ finally{syncing=false;if(syncAgain||dirty.size&&ids.length&&[...dirty].some(id=>!ids.includes(id))){syncAgain=false;clearTimeout(syncT);syncT=setTimeout(syncOnce,1500)}}}
+function lastSyncTxt(){return syncCfg.last?'Ultima sincronizzazione: '+new Date(syncCfg.last).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'Mai sincronizzato'}
+const all=t=>[...items.values()].filter(o=>o.t===t);
+
+// ---- tab ----
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;editing=null;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));render()}));
+
+function render(){if(tab==='twist')editing?renderEditor():renderList();else if(tab==='fp')renderFp();else if(tab==='sap')renderSap();else renderBic()}
+
+// ---- elenco twist ----
+function renderList(){
+  let tw=all('tw').sort((a,b)=>(b.upd||0)-(a.upd||0));
+  const n=tw.length;if(filtro!=='Tutti')tw=tw.filter(o=>(o.esito||'In prova')===filtro);
+  view.innerHTML=`<div class="bar"><button class="btn pri" id="nuovo">+ Nuovo twist</button></div>
+  <div class="bar">${['Tutti',...ESITI].map(f=>`<button class="chip" data-fil="${esc(f)}" aria-pressed="${f===filtro}">${esc(f)}</button>`).join('')}</div>
+  ${!loaded?'<div class="empty">Carico le tue schede…</div>':n===0?'<div class="empty"><b>Nessun twist ancora.</b><br>Parti dal classico: scrivi la ricetta, dichiara la direzione, prova e annota.</div>':tw.length===0?'<div class="empty">Nessun twist con questo esito.</div>':
+  tw.map(o=>`<button class="card" data-open="${esc(o.id)}"><h3>${esc(o.nome||'Senza nome')}</h3>
+   <div class="sub">${o.classico?'Twist su '+esc(o.classico):'Classico da scegliere'}${o.prove&&o.prove.length?' · '+o.prove.length+(o.prove.length===1?' prova':' prove'):''}</div>
+   <div class="pills"><span class="pill e-${esc((o.esito||'In prova').replace(/ /g,'-'))}">${esc(o.esito||'In prova')}</span>${o.dirTipo?`<span class="pill">${esc(o.dirTipo)}${o.dir?': '+esc(o.dir):''}</span>`:''}</div></button>`).join('')}`;
+  $('#nuovo').onclick=()=>{const o={id:newId(),t:'tw',nome:'',esito:'In prova',ingP:[{n:'',ml:''}],ingF:[],prove:[]};put(o,true);editing=o.id;render();window.scrollTo(0,0)};
+  view.querySelectorAll('[data-fil]').forEach(b=>b.onclick=()=>{filtro=b.dataset.fil;render()});
+  view.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{editing=b.dataset.open;render();window.scrollTo(0,0)});
+}
+
+// ---- editor twist ----
+const opt=(arr,v,ph)=>(ph?`<option value="">${ph}</option>`:'')+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+const fld=(f,lab,o,ta,ph)=>`<label for="f-${f}">${lab}</label>${ta?`<textarea id="f-${f}" data-f="${f}" placeholder="${esc(ph||'')}">${esc(o[f])}</textarea>`:`<input id="f-${f}" data-f="${f}" value="${esc(o[f])}" placeholder="${esc(ph||'')}">`}`;
+function ingBlock(o,key){const L=o[key]||[];const b=bics().find(x=>x.k===o.bicchiere&&x.p);
+  const tot=L.reduce((s,r)=>s+(parseFloat(r.ml)||0),0);
+  let m='';if(b){const pct=Math.min(100,tot/(b.p*1.3)*100),tp=b.p/(b.p*1.3)*100,d=tot-b.p,cls=Math.abs(d)<=10?'ok':'warn';
+    m=`<div class="meter" data-meter="${key}"><div class="top"><span><span class="big">${tot}</span> ml</span><span>obiettivo ~${b.p} ml ±10 · ${esc(b.n)}</span></div>
+    <div class="track"><div class="fill ${cls}" style="width:${pct}%"></div><div class="target" style="left:${tp}%"></div></div>
+    <div class="note" style="margin:6px 0 0">${Math.abs(d)<=10?'Dosi giuste per il bicchiere, prima della diluizione.':d>0?'Troppo prodotto: '+d+' ml oltre l\'obiettivo.':'Mancano '+(-d)+' ml: il drink sembrerà già bevuto.'}</div></div>`}
+  else m=`<div class="note">Scegli il bicchiere per vedere se le dosi ci stanno.</div>`;
+  return `<div data-ingwrap="${key}">${L.map((r,i)=>`<div class="ing"><input aria-label="Ingrediente" placeholder="Ingrediente" data-l="${key}" data-i="${i}" data-k="n" value="${esc(r.n)}"><input aria-label="ml" type="number" inputmode="decimal" placeholder="ml" data-l="${key}" data-i="${i}" data-k="ml" value="${esc(r.ml)}"><button class="x" aria-label="Togli" data-rm="${key}" data-i="${i}">×</button></div>`).join('')}
+  <button class="btn sm" data-add="${key}">+ Ingrediente</button>${m}</div>`}
+function dirChips(o){let v=[];
+  if(o.dirTipo==='Gusto')v=G5.map(g=>'Più '+g.toLowerCase());
+  else if(o.dirTipo==='Temperatura')v=TEMPS;
+  else if(o.dirTipo==='Aroma')v=Object.keys(AROMI);
+  else if(o.dirTipo==='Texture')v=['Più cremoso','Frizzante','Più liscio'];
+  else if(o.dirTipo==='Tecnica')v=['Gassatura','Affumicatura','Chiarificazione','Fermentazione','Invecchiamento in botte'];
+  return v.length?`<div class="bar" style="margin:8px 0 0">${v.map(x=>`<button type="button" class="chip" data-setdir="${esc(x)}" aria-pressed="${o.dir===x}">${esc(x)}</button>`).join('')}</div>`:''}
+function sugg(o){const d=(o.dir||'').toLowerCase();let title='',list=[];
+  if(o.dirTipo==='Gusto'){const g=G5.find(x=>d.includes(x.toLowerCase()));if(g){title='Ingredienti '+g.toLowerCase();list=SAP[g]}}
+  else if(o.dirTipo==='Aroma'){const k=Object.keys(AROMI).find(x=>d.includes(x.toLowerCase()));if(k){title='Aroma '+k.toLowerCase();list=AROMI[k]}}
+  else if(o.dirTipo==='Texture'){title='Cosa cambia la texture';list=TEXT}
+  else if(o.dirTipo==='Tecnica'){title='Tecniche';list=TEC.map(t=>t[0])}
+  else if(o.dirTipo==='Temperatura'){title='Leve sulla temperatura';list=['Gestione del ghiaccio','Bicchiere raffreddato','Mixing glass raffreddato','Servizio caldo']}
+  else if(o.dirTipo==='Ingrediente'&&d){const fp=all('fp').filter(x=>(x.base||'').toLowerCase()===d.trim());if(fp.length){title='Abbinamenti salvati per '+fp[0].base;list=fp.map(x=>x.abb).sort((a,b)=>a.localeCompare(b,'it'))}}
+  if(!list.length)return o.dirTipo?'<p class="note">Completa la direzione per vedere dei suggerimenti.</p>':'';
+  const have=(o.vie||'').split('\n').map(x=>x.trim());
+  return `<p class="note" style="margin:0 0 4px">${esc(title)} (tocca per aggiungere):</p><div class="bar">${list.map(x=>`<button type="button" class="chip" data-app="vie" data-v="${esc(x)}" aria-pressed="${have.includes(x)}">${esc(x)}</button>`).join('')}</div>`}
+function renderEditor(){const o=items.get(editing);if(!o){editing=null;return renderList()}
+  view.innerHTML=`<div class="bar"><button class="btn" id="back">← Tutti i twist</button><button class="btn" id="copia">Copia scheda</button><button class="btn danger" id="elimina">Elimina</button></div>
+  <label for="f-nome" style="margin-top:0">Nome del twist</label><input id="f-nome" data-f="nome" value="${esc(o.nome)}" placeholder="Il nome si sceglie alla fine, ma puoi segnarne uno provvisorio" style="font:700 20px Archivo,sans-serif">
+  <section class="step"><h2><b>1</b>Ricetta di partenza</h2><p class="hint">Scrivi il classico con dosi, tecnica e bicchiere: ti aiuta a vedere il ragionamento.</p>
+   <div class="g2"><div><label for="f-classico">Classico</label><input id="f-classico" data-f="classico" list="classici" value="${esc(o.classico)}" placeholder="Es. Daiquiri"><datalist id="classici">${CLASSICI.map(c=>`<option value="${c}">`).join('')}</datalist></div><div><label for="f-bic">Bicchiere</label><select id="f-bic" data-f="bicchiere">${'<option value="">Scegli…</option>'+(o.bicchiere&&!bics().some(b=>b.k===o.bicchiere)?`<option value="${esc(o.bicchiere)}" selected>${esc(o.bicchiere)}</option>`:'')+bics().map(b=>`<option value="${esc(b.k)}"${b.k===o.bicchiere?' selected':''}>${esc(b.n)}${b.cap?' ('+b.cap+' ml)':''}</option>`).join('')}</select></div></div>
+   ${fld('tecnica','Tecnica di servizio',o,0,'Shake, stir, build…')}
+   <label>Dosi</label>${ingBlock(o,'ingP')}
+   <label>Gusto</label><div class="bar" style="margin:0">${chips(G5,o.gusti,'data-tog="gusti"')}</div>
+   ${fld('gusto','Note di gusto',o,0,'Es. acido deciso, finale dolce')}
+   ${fld('aroma','Aroma',o,0,'Specifico: lavanda, china, banana (non "floreale")')}
+   <label>Sensazioni trigeminali</label><div class="bar" style="margin:0">${chips(Object.keys(TRIG),o.trigs,'data-tog="trigs"')}</div>
+   <div class="g2"><div><label for="f-temp">Temperatura di servizio</label><select id="f-temp" data-f="temp">${opt(TEMPS,o.temp,'—')}</select></div>${fld('texture','Texture',o,0,'Liscia, cremosa, frizzante…')}</div>${fld('notaP','Nota',o,1)}</section>
+  <section class="step"><h2><b>2</b>Direzione</h2><p class="hint">Dichiarala: un ingrediente, un gusto, un aroma, una tecnica, una texture o la temperatura.</p>
+   <div class="g2"><div><label for="f-dt">Tipo</label><select id="f-dt" data-f="dirTipo">${opt(DIR,o.dirTipo,'Scegli…')}</select></div>${fld('dir','Direzione',o,0,'Es. più amaro, con i cachi, gassato')}</div>${dirChips(o)}</section>
+  <section class="step"><h2><b>3</b>Vie possibili</h2><p class="hint">Elenca le strade per inseguire la direzione: non saranno mai tutte.</p>${sugg(o)}${fld('vie','Una per riga',o,1,'Amari\nSciroppo amaro\nBirra stout…')}</section>
+  <section class="step"><h2><b>4</b>Via scelta e possibilità</h2><p class="hint">Scegli una strada e scrivi cosa ci puoi fare.</p>${fld('via','Via scelta',o,0,'Es. birra stout')}${fld('poss','Possibilità',o,1,'Sgasarla e rigasarla, sciroppo, foam, premix, shrub…')}<p class="note" style="margin:8px 0 4px">Forme e tecniche (tocca per aggiungere):</p><div class="bar" style="margin:0">${TEC.map(t=>`<button type="button" class="chip" data-app="poss" data-v="${esc(t[0])}" title="${esc(t[1])}">${esc(t[0])}</button>`).join('')}</div></section>
+  <section class="step"><h2><b>5</b>Prova e ricalibra</h2><p class="hint">Dopo ogni prova annota se hai centrato la direzione e cosa correggere. Se non funziona, abbandona la strada.</p>
+   ${(o.prove||[]).map((p,i)=>`<div class="prova"><div class="head"><span>Prova ${i+1}</span><button class="x" aria-label="Elimina prova" data-rmp="${i}">×</button></div>
+    <div class="g2"><div><label>Data</label><input type="date" data-p="${i}" data-k="data" value="${esc(p.data)}"></div><div><label>Decisione</label><select data-p="${i}" data-k="dec">${opt(DEC,p.dec,'—')}</select></div></div>
+    <label>Ricetta provata</label><textarea data-p="${i}" data-k="ric">${esc(p.ric)}</textarea>
+    <label class="check"><input type="checkbox" data-p="${i}" data-k="ok"${p.ok?' checked':''}> Direzione raggiunta</label>
+    <label>Bilanciamento ok su</label><div class="bar" style="margin:0">${chips(BIL,p.bil,`data-ptog="${i}"`)}</div>
+    <label>Cosa correggere</label><textarea data-p="${i}" data-k="corr">${esc(p.corr)}</textarea>
+    <label>Nuove strade emerse</label><input data-p="${i}" data-k="strade" value="${esc(p.strade)}"></div>`).join('')}
+   <button class="btn sm" id="addp">+ Nuova prova</button></section>
+  <section class="step"><h2><b>6</b>Ricetta finale e idee</h2><p class="hint">Segna la ricetta, annota cosa potresti migliorare, poi scegli il nome.</p>
+   <label for="f-es">Esito</label><select id="f-es" data-f="esito">${opt(ESITI,o.esito||'In prova')}</select>
+   <label>Ricetta finale</label>${ingBlock(o,'ingF')}${fld('tecF','Tecnica e guarnizione',o)}<label>Prima di metterlo in carta</label>${CHECK.map(t=>`<label class="check"><input type="checkbox" data-ck="${esc(t)}"${(o.check||[]).includes(t)?' checked':''}> ${esc(t)}</label>`).join('')}${(o.ingF||[]).filter(r=>r.n).length>4?'<p class="note" style="color:var(--warn)">Più di 4 ingredienti: il rischio è perdere il controllo.</p>':''}${fld('idee','Idee per il futuro',o,1)}</section>`;
+  $('#back').onclick=()=>{editing=null;render()};
+  const eb=$('#elimina');eb.onclick=()=>{if(eb.dataset.c){del(o.id);editing=null;render()}else{eb.dataset.c=1;eb.textContent='Tocca ancora per eliminare'}};
+  $('#copia').onclick=()=>{const b=bics().find(x=>x.k===o.bicchiere)||(o.bicchiere?{n:o.bicchiere}:null);const ing=L=>(L||[]).filter(r=>r.n).map(r=>`- ${r.ml||'?'} ml ${r.n}`).join('\n');
+    const t=[o.nome||'Twist',o.classico&&'Twist su '+o.classico,b&&'Bicchiere: '+b.n,o.dirTipo&&'Direzione ('+o.dirTipo+'): '+(o.dir||''),'Ricetta finale:',ing(o.ingF)||ing(o.ingP),o.tecF,o.idee&&'Idee: '+o.idee].filter(Boolean).join('\n');
+    navigator.clipboard.writeText(t).then(()=>setStatus('Scheda copiata')).catch(()=>setStatus('Copia non riuscita'))};
+  $('#addp').onclick=()=>{o.prove=o.prove||[];o.prove.push({data:new Date().toISOString().slice(0,10),ric:'',ok:false,corr:'',strade:'',dec:''});put(o,true);render()};
+  view.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{o.prove.splice(+b.dataset.rmp,1);put(o,true);render()});
+  view.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;o[k]=o[k]||[];o[k].push({n:'',ml:''});put(o,true);render()});
+  view.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{o[b.dataset.rm].splice(+b.dataset.i,1);put(o,true);render()});
+  view.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const f=b.dataset.tog,v=b.dataset.v;o[f]=o[f]||[];const i=o[f].indexOf(v);i<0?o[f].push(v):o[f].splice(i,1);put(o,true);b.setAttribute('aria-pressed',i<0)});
+  view.querySelectorAll('[data-ptog]').forEach(b=>b.onclick=()=>{const p=o.prove[+b.dataset.ptog],v=b.dataset.v;p.bil=p.bil||[];const i=p.bil.indexOf(v);i<0?p.bil.push(v):p.bil.splice(i,1);put(o,true);b.setAttribute('aria-pressed',i<0)});
+  view.querySelectorAll('[data-setdir]').forEach(b=>b.onclick=()=>{o.dir=b.dataset.setdir;put(o,true);render()});
+  view.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const f=b.dataset.app,v=b.dataset.v;const sep=f==='vie'?'\n':', ';const cur=(o[f]||'').trim();const parts=cur?cur.split(f==='vie'?/\n/:/,\s*/).map(x=>x.trim()):[];if(parts.includes(v))return;o[f]=cur?cur+sep+v:v;put(o,true);const ta=view.querySelector(`[data-f="${f}"]`);if(ta)ta.value=o[f];b.setAttribute('aria-pressed','true')});
+  view.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const v=c.dataset.ck;o.check=(o.check||[]).filter(x=>x!==v);if(c.checked)o.check.push(v);put(o,true)});
+  const onIn=e=>{const t=e.target,d=t.dataset;
+    if(d.f){o[d.f]=t.value;put(o);if(d.f==='bicchiere'||d.f==='dirTipo'){render()}}
+    else if(d.l){o[d.l][+d.i][d.k]=t.value;put(o);if(d.k==='ml')refreshMeter(o,d.l)}
+    else if(d.p!==undefined){o.prove[+d.p][d.k]=t.type==='checkbox'?t.checked:t.value;put(o)}};
+  view.oninput=onIn;view.onchange=e=>{if(e.target.dataset.f==='dir'){render();return}if(e.target.tagName==='SELECT'||e.target.type==='checkbox'||e.target.type==='date')onIn(e)};
+}
+function refreshMeter(o,key){const old=view.querySelector(`[data-meter="${key}"]`);if(!old)return;const tmp=document.createElement('div');tmp.innerHTML=ingBlock(o,key);const nm=tmp.querySelector('[data-meter]');if(nm)old.replaceWith(nm)}
+
+// ---- abbinamenti ----
+const GMAP={Acido:['limon','lime','agrum','aranc','cranberr','passion','kiwi','kumquat','tamarindo','yogurt','verjus','ribes','ibisco','lampon','fragol','pomodoro','rabarbaro','frutti di bosco','pesche','mele','mela','aceto','vini bianchi'],
+ Dolce:['miele','caramell','cioccolato bianco','zucchero','sciroppo','datter','fichi','uva passa','uvetta','banana','mango','melone','anguria','pere','pera','albicocc','prugn','vaniglia','tonka','crema','panna','latte','gelato','burro','cocco','triple sec','litchi','ciliegia','castagn','mandorle caramellate','vini liquorosi','uva','cachi','zucca','liquore di','limoncello','pimm'],
+ Amaro:['campari','aperol','china','radicchio','indivia','rucola','cacao','cioccolato','caff','tè nero','te nero','genziana','carciofo','stout','luppolo','liquori erbacei','chartreuse','noci','sedano'],
+ Salato:['gorgonzola','formagg','olive','burro di arachidi'],
+ Umami:['gorgonzola','formagg','pomodoro','funghi','olive','alghe'],
+ Piccante:['peperoncin','pepe','zenzero','galanga','paprika']};
+function gustiDi(x){if(x.gusto)return{g:[x.gusto],auto:false};const n=(x.abb||'').toLowerCase();const g=Object.keys(GMAP).filter(k=>GMAP[k].some(s=>n.includes(s)));
+ return{g,auto:true}}
+let fpBase='',fpGusto='',fpForm=false;
+function renderFp(){const list=all('fp');const e=fpEdit?items.get(fpEdit)||{}:{base:fpBase};
+  const bases=[...new Set(list.map(x=>x.base).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
+  const cnt=b=>list.filter(x=>x.base===b).length;
+  const sel=bases.find(b=>b.toLowerCase()===fpBase.trim().toLowerCase());
+  let body='';
+  if(!loaded)body='<div class="empty">Carico gli abbinamenti…</div>';
+  else if(!sel){const q=fpBase.trim().toLowerCase();const sh=bases.filter(b=>!q||b.toLowerCase().includes(q));
+    const cross=q?[...new Set(list.filter(x=>(x.abb||'').toLowerCase().includes(q)).map(x=>x.base))]:[];
+    body=(sh.length?`<p class="note" style="margin-top:12px">Ingredienti con una scheda:</p><div class="bar">${sh.map(b=>`<button class="chip" data-base="${esc(b)}">${esc(b)} <span style="opacity:.6">${cnt(b)}</span></button>`).join('')}</div>`:q?'<div class="empty" style="margin-top:12px">Nessuna scheda per questo ingrediente.</div>':'')+
+     (cross.length?`<p class="note">Compare come abbinamento in:</p><div class="bar">${cross.map(b=>`<button class="chip" data-base="${esc(b)}">${esc(b)}</button>`).join('')}</div>`:'');}
+  else{const mine=list.filter(x=>x.base===sel).map(x=>({x,gi:gustiDi(x)}));
+    const vis=mine.filter(o=>!fpGusto||o.gi.g.includes(fpGusto));
+    const cats=[...CAT,...new Set(mine.map(o=>o.x.cat).filter(c=>c&&!CAT.includes(c)))];
+    const noCat=vis.filter(o=>!o.x.cat);
+    const cross=[...new Set(list.filter(x=>x.base!==sel&&(x.abb||'').toLowerCase().replace(/i$|e$/,'')===sel.toLowerCase().replace(/i$|o$|a$|e$/,'')).map(x=>x.base))];
+    body=`<div class="bar" style="margin-top:12px"><h3 style="font-size:24px;margin-right:auto">${esc(sel)}</h3><button class="btn sm" id="fpclear">Cambia</button></div>
+    <p class="note">${vis.length} di ${mine.length} abbinamenti. Gusto: ${['',...GUSTI].map(g=>`<button class="chip" data-gf="${esc(g)}" aria-pressed="${fpGusto===g}" style="margin:2px">${g||'Tutti'}</button>`).join('')}</p>
+    <div class="cats">${cats.map(c=>{const r=vis.filter(o=>o.x.cat===c).sort((a,b)=>(a.x.abb||'').localeCompare(b.x.abb||'','it'));
+      return r.length?`<div class="catbox"><h4>${esc(c)} <span>${r.length}</span></h4>${r.map(o=>`<button class="pchip${o.x.testato?' ok':''}" data-ed="${esc(o.x.id)}" title="${esc([o.x.note,o.x.forma].filter(Boolean).join(' · '))}">${o.x.testato?'✓ ':''}${esc(o.x.abb)}${o.gi.g.length?`<small>${o.gi.g.map(esc).join(', ')}${o.gi.auto?'*':''}</small>`:''}</button>`).join('')}</div>`:''}).join('')}
+    ${noCat.length?`<div class="catbox"><h4>Senza categoria</h4>${noCat.map(o=>`<button class="pchip" data-ed="${esc(o.x.id)}">${esc(o.x.abb)}</button>`).join('')}</div>`:''}</div>
+    ${vis.length?'':'<div class="empty">Nessun abbinamento con questo gusto.</div>'}
+    <p class="note">* gusto stimato in automatico dal nome: tocca un abbinamento per correggerlo o segnarlo come testato.</p>
+    ${cross.length?`<p class="note">${esc(sel)} compare anche come abbinamento in: ${cross.map(b=>`<button class="chip" data-base="${esc(b)}" style="margin:2px">${esc(b)}</button>`).join('')}</p>`:''}`;}
+  const form=`<form class="form" id="fpf"><div class="g2"><div><label for="fb">Ingrediente base</label><input id="fb" list="bases" required value="${esc(e.base)}"><datalist id="bases">${bases.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+   <div><label for="fa">Abbinamento</label><input id="fa" required value="${esc(e.abb)}" placeholder="Es. Peperoncino"></div>
+   <div><label for="fc">Categoria</label><select id="fc">${opt(CAT,e.cat,'—')}</select></div><div><label for="fg">Gusto</label><select id="fg">${opt(GUSTI,e.gusto,'Automatico')}</select></div>
+   <div><label for="fn">Proporzione / note</label><input id="fn" value="${esc(e.note)}"></div><div><label for="ff">Forma usata</label><input id="ff" value="${esc(e.forma)}" placeholder="Sciroppo, shrub, foam…"></div></div>
+   <label class="check"><input type="checkbox" id="ft"${e.testato?' checked':''}> Testato</label>
+   <div class="bar" style="margin:12px 0 0"><button class="btn pri" type="submit">${fpEdit?'Salva modifiche':'+ Aggiungi'}</button><button class="btn" type="button" id="annulla">Chiudi</button>${fpEdit?'<button class="btn danger" type="button" id="fpdel">Elimina</button>':''}</div></form>`;
+  view.innerHTML=`<p class="note">Scrivi un ingrediente per vedere i suoi abbinamenti per categoria e per gusto.</p>
+  <div class="bar" style="flex-wrap:nowrap"><input type="search" id="fq" list="bases2" placeholder="Es. Caco, Pera, Limone…" value="${esc(fpBase)}" aria-label="Ingrediente base"><datalist id="bases2">${bases.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>${fpForm||fpEdit?'':'<button class="btn" id="fpadd" style="flex:none">+ Aggiungi</button>'}</div>
+  ${fpForm||fpEdit?form:''}${body}`;
+  const fq=$('#fq');fq.oninput=()=>{fpBase=fq.value;fpGusto='';const pos=fq.selectionStart;render();const n=$('#fq');n.focus();n.setSelectionRange(pos,pos)};
+  view.querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>{fpBase=b.dataset.base;fpGusto='';render()});
+  view.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{fpGusto=b.dataset.gf;render()});
+  view.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{fpEdit=b.dataset.ed;fpForm=true;render();window.scrollTo(0,0)});
+  const cl=$('#fpclear');if(cl)cl.onclick=()=>{fpBase='';fpGusto='';render();$('#fq').focus()};
+  const ad=$('#fpadd');if(ad)ad.onclick=()=>{fpEdit=null;fpForm=true;render();$('#fa')&&$('#fa').focus()};
+  const f=$('#fpf');if(f){f.onsubmit=ev=>{ev.preventDefault();const o=fpEdit?items.get(fpEdit):{id:newId(),t:'fp'};
+    Object.assign(o,{base:$('#fb').value.trim(),abb:$('#fa').value.trim(),cat:$('#fc').value,gusto:$('#fg').value,note:$('#fn').value.trim(),forma:$('#ff').value.trim(),testato:$('#ft').checked});
+    put(o,true);fpBase=o.base;const wasEdit=!!fpEdit;fpEdit=null;fpForm=!wasEdit;render();if(!wasEdit){$('#fa').focus()}};
+   $('#annulla').onclick=()=>{fpEdit=null;fpForm=false;render()};
+   const d=$('#fpdel');if(d)d.onclick=()=>{if(d.dataset.c){del(fpEdit);fpEdit=null;fpForm=false;render()}else{d.dataset.c=1;d.textContent='Tocca ancora'}}}
+}
+
+// ---- sapore ----
+let sapQ='';
+function renderSap(){const q=sapQ.trim().toLowerCase();const m=x=>!q||x.toLowerCase().includes(q);
+  const grp=(title,obj,intro)=>{const rows=Object.entries(obj).map(([k,v])=>[k,v.filter(x=>m(x)||m(k))]).filter(r=>r[1].length);
+    return rows.length?`<div class="group"><h3>${title}</h3>${intro?`<p class="note">${intro}</p>`:''}${rows.map(([k,v])=>`<div class="fp" style="grid-template-columns:120px minmax(0,1fr)"><div class="t">${esc(k)}</div><div class="s" style="font-size:15px;color:var(--ink)">${v.map(esc).join(', ')}</div></div>`).join('')}</div>`:''};
+  const tec=TEC.filter(t=>m(t[0])||m(t[1]));
+  const body=grp('Gusti',SAP,'Il sapore è gusto, aroma, trigemino, temperatura, texture e contesto. Il bilanciamento è un equilibrio oggettivo, non il tuo gusto.')+
+   grp('Aromi',AROMI,'Specifica sempre: non "floreale" ma lavanda, fiordaliso, ibisco.')+grp('Sensazioni trigeminali',TRIG)+
+   grp('Texture',{'Più cremosa':TEXT})+
+   (tec.length?`<div class="group"><h3>Cosa fa ogni ingrediente o tecnica</h3>${tec.map(t=>`<div class="fp" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)"><div class="t">${esc(t[0])}</div><div class="s" style="font-size:15px">${esc(t[1])}</div></div>`).join('')}</div>`:'')+
+   (m('ghiaccio')||m('temperatura')||!q?`<div class="group"><h3>Temperatura</h3><p class="note" style="font-size:15px">Dipende soprattutto dal ghiaccio, poi da bicchiere e mixing glass. Ogni drink ha la sua: ben freddo, poco freddo, ambiente o caldo.</p></div>`:'');
+  view.innerHTML=`<input type="search" id="sq" placeholder="Cerca: amaro, menta, shrub…" value="${esc(sapQ)}" aria-label="Cerca">${body||'<div class="empty" style="margin-top:12px">Niente per questa ricerca.</div>'}`;
+  const sq=$('#sq');sq.oninput=()=>{sapQ=sq.value;const pos=sq.selectionStart;render();const n=$('#sq');n.focus();n.setSelectionRange(pos,pos)}}
+
+// ---- bicchieri ----
+function renderBic(){const L=bics();
+ view.innerHTML=`<p class="note">Quanto prodotto mettere prima della diluizione, perché il drink arrivi al livello giusto. Le capacità cambiano da un bicchiere all'altro: per i tuoi, misurali.</p>
+ <table><thead><tr><th>Bicchiere</th><th class="n">Capacità</th><th class="n">Prodotto</th><th>Esempio</th><th></th></tr></thead><tbody>
+ ${L.map(b=>`<tr><td>${esc(b.n)}${b.mio?' <span class="pill">Tuo</span>':''}</td><td class="n">${b.cap?b.cap+' ml':'–'}</td><td class="n">${b.p?'~'+b.p+' ml':'–'}</td><td>${esc(b.es)}</td><td class="n">${b.mio?`<button class="btn sm" data-bed="${esc(b.id)}" aria-label="Modifica ${esc(b.n)}">Modifica</button> <button class="btn sm danger" data-bdel="${esc(b.id)}" aria-label="Elimina ${esc(b.n)}">Elimina</button>`:''}</td></tr>`).join('')}</tbody></table>
+ <p class="note" style="margin-top:12px">Tolleranza circa ±10 ml. Nella scheda twist il misurino ti avvisa se sei fuori. Dal Nick & Nora in giù i valori sono indicativi.</p>
+ <form id="bicf" class="group" style="margin-top:16px"><h3>${bicEdit?'Modifica bicchiere':'+ Aggiungi un bicchiere'}</h3>
+  <label for="b-n">Nome</label><input id="b-n" required value="${esc(bicEdit?items.get(bicEdit).n:'')}" placeholder="Es. Coppa vintage del bar">
+  <div class="g2"><div><label for="b-cap">Capacità (ml)</label><input id="b-cap" type="number" inputmode="numeric" min="0" value="${esc(bicEdit?items.get(bicEdit).cap:'')}" placeholder="Es. 200"></div>
+  <div><label for="b-p">Prodotto prima della diluizione (ml)</label><input id="b-p" type="number" inputmode="numeric" min="0" value="${esc(bicEdit?items.get(bicEdit).p:'')}" placeholder="Vuoto = circa metà capacità"></div></div>
+  <label for="b-es">Esempio di drink</label><input id="b-es" value="${esc(bicEdit?items.get(bicEdit).es:'')}" placeholder="Es. Daiquiri">
+  <div class="bar" style="margin-top:12px"><button class="btn pri" type="submit">${bicEdit?'Salva':'Aggiungi'}</button>${bicEdit?'<button class="btn" type="button" id="b-annulla">Annulla</button>':''}</div></form>
+ ${local?`<form id="syncf" class="group" style="margin-top:16px"><h3>Sincronizzazione tra dispositivi</h3><p class="note">Con l'indirizzo del foglio Google (finisce con /exec) iPad e iPhone restano allineati da soli: all'apertura, ogni 20 secondi e dopo ogni modifica.</p>
+  <label for="s-url">Indirizzo</label><input id="s-url" type="url" value="${esc(syncCfg.url||'')}" placeholder="https://script.google.com/macros/s/…/exec">
+  <p class="note" id="lastsync" style="margin-top:6px">${esc(lastSyncTxt())}</p>
+  <div class="bar"><button class="btn pri" type="submit">Salva e sincronizza</button><button class="btn" type="button" id="s-now">Sincronizza ora</button></div></form>`:`<p class="note" style="margin-top:16px">Questa è la versione su Claude, con il suo archivio. La sincronizzazione con Google Fogli è nell'app installata: per portarci i dati usa Esporta qui sotto.</p>`}
+ <div class="group" style="margin-top:16px"><h3>Backup dei dati</h3><p class="note">Esporta twist, abbinamenti e bicchieri in un file, per tenerne una copia o per spostarli nell'app installata. Importa aggiunge o aggiorna le schede del file, senza cancellare le altre.</p>
+  <div class="bar"><button class="btn" type="button" id="exp">Esporta</button><button class="btn" type="button" id="expc">Copia negli appunti</button><label class="btn" style="margin:0;display:inline-flex;align-items:center">Importa file<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>
+  <label for="impt">Oppure incolla qui il testo copiato e tocca Importa testo</label><textarea id="impt" rows="3" placeholder="{ … }"></textarea><div class="bar" style="margin-top:8px"><button class="btn sm" type="button" id="impb">Importa testo</button></div></div>`;
+ $('#bicf').onsubmit=ev=>{ev.preventDefault();const n=$('#b-n').value.trim();if(!n)return;const cap=parseFloat($('#b-cap').value)||0;let p=parseFloat($('#b-p').value)||0;if(!p&&cap)p=Math.round(cap*0.55/5)*5;
+  const o=bicEdit?items.get(bicEdit):{id:newId(),t:'bic'};Object.assign(o,{n,cap,p,es:$('#b-es').value.trim()});put(o,true);bicEdit=null;render()};
+ const an=$('#b-annulla');if(an)an.onclick=()=>{bicEdit=null;render()};
+ const sf=$('#syncf');if(sf){sf.onsubmit=ev=>{ev.preventDefault();const u=$('#s-url').value.trim();if(u&&!/^https:\/\//.test(u)){setStatus('L\'indirizzo deve iniziare con https://');return}
+  if(u!==syncCfg.url){syncCfg.url=u;syncCfg.since=0;items.forEach((o,k)=>dirty.add(k));saveSync()}syncOnce()};$('#s-now').onclick=()=>syncOnce()}
+ const dump=()=>JSON.stringify({app:'metodo-mastellari',v:1,data:Object.fromEntries([...items].filter(([k,o])=>o.t!=='_del').map(([k,o])=>{const b={...o};delete b.id;return [k,b]}))});
+ $('#exp').onclick=async()=>{const fn='metodo-mastellari-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:fn,data:dump()});setStatus('File esportato')}catch(e){setStatus('Esportazione annullata o non riuscita: usa Copia negli appunti')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setStatus('File esportato')}catch(e){setStatus('Esportazione non riuscita: usa Copia negli appunti')}};
+ $('#expc').onclick=()=>navigator.clipboard.writeText(dump()).then(()=>setStatus('Dati copiati negli appunti')).catch(()=>setStatus('Copia non riuscita'));
+ const doImp=txt=>{let j;try{j=JSON.parse(txt)}catch(e){setStatus('File non valido');return}const d=j&&j.data;if(!d||typeof d!=='object'){setStatus('File non valido');return}
+  let n=0;for(const [k,o] of Object.entries(d)){if(!o||!o.t)continue;const x={...o,id:k};items.set(k,x);if(!local)put(x,true);n++}if(local){saveLocal();Object.keys(d).forEach(k=>dirty.add(k));saveSync();syncOnce()}setStatus(n+' schede importate');render()};
+ $('#imp').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImp(r.result);r.readAsText(f)};
+ $('#impb').onclick=()=>{const t=$('#impt').value.trim();if(t)doImp(t)};
+ view.querySelectorAll('[data-bed]').forEach(b=>b.onclick=()=>{bicEdit=b.dataset.bed;render();$('#b-n').focus()});
+ view.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{const o=items.get(b.dataset.bdel);if(!o)return;if(b.dataset.c){del(o.id);if(bicEdit===o.id)bicEdit=null;render()}else{b.dataset.c=1;b.textContent='Tocca ancora'}})}
+let bicEdit=null;
+
+render();
+
+// ---- avvio archivio ----
+(async()=>{const to=setTimeout(()=>{if(!loaded)setStatus('Archivio non raggiungibile per ora…')},10000);
+ try{const db=await claude.use('db');const user=await claude.use('user');const uid=user&&await user.id();
+  if(db&&uid){col=db.collection('data/users/'+uid);
+   col.onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>m.set(d.id,{...JSON.parse(JSON.stringify(d.data()||{})),id:d.id}));
+     if(editing&&items.has(editing))m.set(editing,items.get(editing));
+     for(const [id,o] of items)if(timers[id]&&!m.has(id))m.set(id,o);
+     items=m;if(!s.metadata.fromCache){loaded=true;clearTimeout(to);if(statusEl.textContent.startsWith('Carica')||statusEl.textContent.startsWith('Archivio'))setStatus('Sincronizzato')}
+     else loaded=true;
+     if(!(tab==='twist'&&editing)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#fpf,#bicf')))render()},
+    e=>{clearTimeout(to);setStatus('Archivio non disponibile: riapri la pagina più tardi')});
+   return}
+ }catch(e){}
+ clearTimeout(to);local=true;loadLocal();loaded=true;setStatus(syncCfg.url?'Sincronizzazione…':'Salvataggio solo su questo dispositivo');render();
+ syncOnce();setInterval(()=>{if(!document.hidden)syncOnce()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncOnce()});addEventListener('online',()=>syncOnce())})();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
